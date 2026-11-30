@@ -20,6 +20,7 @@ from urllib.parse import quote, urlsplit
 from fastapi import Request
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from diskatlas.config import Config
 from diskatlas.db.models import Setting, User
@@ -185,7 +186,9 @@ async def auth_middleware(request: Request, call_next):
         return await call_next(request)
     ingest = path.startswith(INGEST_PREFIX)
     # Der Ingest gehört den Agenten: nur mit Client-Token, nie mit einer Browser-Sitzung.
-    request.state.identity = identify(request, allow_cookie=not ingest)
+    # Im Threadpool, nie direkt hier: Die Middleware läuft in der Ereignisschleife. Wartet die
+    # Datenbankabfrage auf eine Sperre (Agent indiziert), stünde sonst der ganze Server still.
+    request.state.identity = await run_in_threadpool(identify, request, allow_cookie=not ingest)
     if request.state.identity:
         return await call_next(request)
     if ingest:

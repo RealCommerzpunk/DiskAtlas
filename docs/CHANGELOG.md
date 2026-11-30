@@ -11,6 +11,14 @@ Ein Release entsteht mit `python scripts/bump_version.py patch|minor|major`.
 
 ## [Unreleased]
 
+### Behoben
+- **Weboberfläche stand still, während ein Agent indiziert** (gemeldet 30.11.: ein Klick dauerte
+  bis zu zwei Minuten, gemessen 118 s). Die Anmeldeprüfung lief für jede Anfrage direkt in der
+  Ereignisschleife des Servers und schrieb bei Agenten „zuletzt gesehen“; war die Datenbank durch
+  das Einfügen der Dateiliste gesperrt, wartete sie bis zu 30 s – und mit ihr alle anderen
+  Anfragen. Jetzt läuft die Prüfung im Threadpool, und „zuletzt gesehen“ wartet höchstens 1 s
+  (sonst wird es beim nächsten Mal nachgeholt).
+
 ## [0.10.4] - 2026-11-14
 
 ### Geändert

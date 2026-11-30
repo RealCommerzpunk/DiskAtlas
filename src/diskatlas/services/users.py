@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from contextlib import contextmanager
 from datetime import datetime, timedelta
 from functools import cache
 
@@ -18,6 +19,7 @@ MASTER_NICKNAME = "Admin"
 MIN_PASSWORD = 10
 MAX_PASSWORD = 200
 LAST_SEEN_INTERVAL = timedelta(minutes=1)  # so oft wird `last_seen` höchstens geschrieben
+LAST_SEEN_LOCK_MS = 1000  # so lange wartet das Schreiben von `last_seen` höchstens auf die Sperre
 _NICKNAME = re.compile(r"^[\w][\w .\-]{0,38}[\w]$")
 
 
@@ -129,9 +131,27 @@ def find_client_by_token(
     if client.last_seen is None or now - client.last_seen > LAST_SEEN_INTERVAL:
         client.last_seen = now
         try:
-            session.commit()
+            with _short_lock_wait(session):
+                session.commit()
         except OperationalError:  # Datenbank gerade gesperrt: „zuletzt gesehen“ ist nicht wichtig
             session.rollback()
             client = session.scalar(
                 select(Client).where(Client.token_hash == security.hash_token(token)))
     return client
+
+
+@contextmanager
+def _short_lock_wait(session: Session):
+    """Wartet bei SQLite höchstens `LAST_SEEN_LOCK_MS` auf die Schreibsperre statt 30 s – während
+    ein Agent indiziert, soll die Anmeldung nicht auf eine unwichtige Zeitangabe warten."""
+    conn = session.connection()
+    if conn.dialect.name != "sqlite":
+        yield
+        return
+    raw = conn.connection.dbapi_connection  # bleibt nach dem Commit offen (Pool), anders als `conn`
+    previous = raw.execute("PRAGMA busy_timeout").fetchone()[0]
+    raw.execute(f"PRAGMA busy_timeout={LAST_SEEN_LOCK_MS}")
+    try:
+        yield
+    finally:
+        raw.execute(f"PRAGMA busy_timeout={int(previous)}")
