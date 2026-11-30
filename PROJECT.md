@@ -9,7 +9,7 @@
 |---|---|
 | **Aktuelle Version** | 0.10.4 (siehe `src/diskatlas/__init__.py`) |
 | **Status** | Server auf Unraid (Docker) im Einsatz; Agent-Programm für Linux und Windows (lokal oder mit Server), Windows-Signatur über SignPath in Vorbereitung; Mehrbenutzer (Benutzer, Clients, Besitz, Freigaben) seit 0.5.0; Dateibrowser und „Datei anfordern“ (lokal und über verschlüsselten Relay) seit 0.7.0; Löschprotokolle, Label „leer“, Export seit 0.8.0; Altbestand-Import seit 0.9.0; iPhone-Scanner-App (installierbar, Modi Info und Suchen) seit 0.10.0. Reihenfolge der weiteren Arbeit: [docs/ROADMAP.md](docs/ROADMAP.md) |
-| **Zuletzt aktualisiert** | 2026-11-14 |
+| **Zuletzt aktualisiert** | 2026-11-30 |
 
 ---
 
@@ -242,6 +242,7 @@ vollständigen Stand. Bei Abbruch/Fehler wird der neue Stand verworfen.
 | 2026-11-14 | **Statische Dateien mit relativen Pfaden (`/static/…`) statt `url_for`** | Hinter dem Tailscale-HTTPS-Proxy erzeugte `url_for` absolute `http://`-Adressen; der Browser blockierte CSS/JS als gemischten Inhalt. Relative Pfade funktionieren hinter jedem Proxy ohne Zusatzkonfiguration. |
 | 2026-11-14 | **Barcode-Erkennung im Browser mit zxing-cpp (WebAssembly), lokal ausgeliefert** | Safari hat kein `BarcodeDetector`; ZXing-JS las kleine Etiketten-Barcodes nicht. Ponyfill `barcode-detector` + `zxing_reader.wasm` liegen in `static/vendor/` (kein CDN, offline per Service Worker); Kamera in 4K, abwechselnd Hilfsrahmen in voller Auflösung und ganzes Bild. Barcodes bleiben der Hauptweg; QR-Etiketten und OCR nur als Ergänzung (Roadmap). |
 | 2026-11-14 | **Scanner: Details nur auf Tipp, Live-Rahmen ohne Nachziehen, Beschriftung je Gerät einstellbar** | Wunsch des Betreibers: ein automatisch aufgehendes Fenster verdeckt das Bild, nachlaufende Rahmen stören. Rahmen leben so lange wie die Erkennung (TTL aus der Zykluszeit), Schilder werden ohne Überlappung platziert; die Auswahl der Angaben liegt im `localStorage` des Geräts (kein Server-Zustand). |
+| 2026-11-30 | **Keine Datenbankzugriffe in der Ereignisschleife; unwichtige Schreibvorgänge warten kurz** | Middleware und `async`-Routen laufen in der einen Ereignisschleife von Uvicorn. Eine Abfrage, die dort auf die SQLite-Sperre wartet (bis 30 s), hält alle Anfragen an. Die Anmeldeprüfung (`auth.identify`) läuft daher per `run_in_threadpool`; Nebensachen wie `clients.last_seen` warten höchstens 1 s (`PRAGMA busy_timeout`) und fallen sonst aus. |
 | 2026-09-26 | **PBKDF2 aus der Standardbibliothek statt bcrypt/argon2** | Das Projekt hält die Abhängigkeiten bewusst klein (PyInstaller-Größe). 600 000 Runden SHA-256 mit Salt je Passwort (Wert steht im Hash, kann später erhöht werden). Client-Tokens sind zufällig und lang, dort genügt SHA-256. |
 | 2026-09-26 | **Sitzung pro Benutzer, Passwort-Hash in der Cookie-Signatur** | Passwortwechsel meldet alle Sitzungen dieses Benutzers ab, ohne Sitzungstabelle. Namen werden ohne Beachtung der Groß-/Kleinschreibung verglichen („Anna“ vs. „anna“ wären verwechselbar). |
 | 2026-09-26 | **Barcode-Erkennung im Browser mit lokal ausgelieferter ZXing-Bibliothek; Kamera nur über HTTPS (Tailscale)** | iOS-Safari hat kein `BarcodeDetector`; ZXing deckt Code128/39/DataMatrix/QR ab und läuft offline. `getUserMedia` verlangt einen sicheren Kontext, daher HTTPS über `tailscale serve`. Nur der erkannte Text geht an den Server. |

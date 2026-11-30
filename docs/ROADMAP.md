@@ -11,7 +11,7 @@
 |---|---|
 | **Aktuelle Version** | 0.10.4 (14.11.2026) |
 | **Nächster Meilenstein** | MV – Vertrauen und Datenschutz (parallel: M1 im echten Betrieb) |
-| **Zuletzt aktualisiert** | 14.11.2026 |
+| **Zuletzt aktualisiert** | 30.11.2026 |
 
 **Zeichen:** ✅ erledigt · 🔜 als Nächstes · ⏳ geplant · 💡 Idee, noch nicht eingeplant ·
 👤 Aufgabe des Betreibers (kein Code)
@@ -106,6 +106,16 @@ Kein Code; wartet auf dich.
 Ziel: Was es schon gibt (seit 0.7: Datei anfordern, Relay; seit 0.8/0.9: Löschprotokolle, Import),
 funktioniert mit echter Hardware. Gefundene Fehler werden als 0.9.x behoben.
 
+- [x] **Weboberfläche extrem langsam, während die Systemplatte indiziert wird** (gemeldet 30.11.)
+      ✅ behoben (unveröffentlicht): Anmeldeprüfung blockierte die Ereignisschleife, solange die
+      Datenbank gesperrt war.
+- 💡 **Systemplatte nicht bei jedem Agent-Start neu indizieren** (Vorschlag 30.11.): Der Agent
+      liest beim Start jede Platte komplett ein – bei der Systemplatte 5,2 Mio. Dateien, knapp eine
+      Stunde, danach räumt der Server 5 Mio. alte Zeilen ab. *Vorschlag:* Der Server meldet beim
+      Anmelden der Platte, wann jedes Volume zuletzt vollständig indiziert wurde; ist das jünger als
+      `rescan_interval_hours`, überspringt der Agent die Indizierung (Änderungen erkennt er weiterhin
+      über die Belegung). Braucht einen neuen Agenten. *Fertig, wenn:* Neustart des Agenten löst
+      keine Indizierung aus, solange der Index frisch ist.
 - [ ] **Indizierung der Systemplatte nach dem Update auf 0.9.1** läuft durch und das Banner
       verschwindet; *Verwaltung → Server-Meldungen* bleibt ohne „database is locked“.
 
