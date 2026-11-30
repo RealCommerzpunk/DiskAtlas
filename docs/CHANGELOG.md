@@ -11,6 +11,8 @@ Ein Release entsteht mit `python scripts/bump_version.py patch|minor|major`.
 
 ## [Unreleased]
 
+## [0.10.5] - 2026-11-30
+
 ### Behoben
 - **Weboberfläche stand still, während ein Agent indiziert** (gemeldet 30.11.: ein Klick dauerte
   bis zu zwei Minuten, gemessen 118 s). Die Anmeldeprüfung lief für jede Anfrage direkt in der

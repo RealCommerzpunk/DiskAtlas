@@ -9,7 +9,7 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | 0.10.4 (14.11.2026) |
+| **Aktuelle Version** | 0.10.5 (30.11.2026) |
 | **Nächster Meilenstein** | MV – Vertrauen und Datenschutz (parallel: M1 im echten Betrieb) |
 | **Zuletzt aktualisiert** | 30.11.2026 |
 
@@ -22,7 +22,7 @@
 
 | # | Meilenstein | Version | Inhalt | Stand |
 |---|---|---|---|---|
-| M0 | Betreiber-Aufgaben | – | Unraid auf 0.10.4, Datenpfad `/mnt/cache` prüfen, Altbestand importieren, SignPath-Antrag, Beispiel-PDF von nwipe | 👤 offen |
+| M0 | Betreiber-Aufgaben | – | Unraid auf 0.10.5, Datenpfad `/mnt/cache` prüfen, Altbestand importieren, SignPath-Antrag, Beispiel-PDF von nwipe | 👤 offen |
 | M1 | Im echten Betrieb prüfen | 0.9.x | „Datei anfordern“ und Relay mit echten Rechnern, Windows auf echter Hardware, Reverse-Proxy | 🔜 |
 | M2 | Leere Platten und Löschprotokolle | 0.8 | Label für leere Platten ✅, nwipe-PDF an Platte hängen ✅, automatisch per Seriennummer zuordnen ✅; Methode/Ergebnis auslesen (wartet auf Beispiel-PDF) | ✅ bis auf Rest |
 | M3 | Bedienung und Überblick | 0.8 | „Jetzt neu scannen“, Agenten-Übersicht, Kopierfortschritt, Schlüssel-Fingerabdruck, Fortsetzen im Relay, Export | ✅ umgesetzt |
@@ -107,7 +107,7 @@ Ziel: Was es schon gibt (seit 0.7: Datei anfordern, Relay; seit 0.8/0.9: Löschp
 funktioniert mit echter Hardware. Gefundene Fehler werden als 0.9.x behoben.
 
 - [x] **Weboberfläche extrem langsam, während die Systemplatte indiziert wird** (gemeldet 30.11.)
-      ✅ behoben (unveröffentlicht): Anmeldeprüfung blockierte die Ereignisschleife, solange die
+      ✅ behoben (0.10.5, PR #44): Anmeldeprüfung blockierte die Ereignisschleife, solange die
       Datenbank gesperrt war.
 - 💡 **Systemplatte nicht bei jedem Agent-Start neu indizieren** (Vorschlag 30.11.): Der Agent
       liest beim Start jede Platte komplett ein – bei der Systemplatte 5,2 Mio. Dateien, knapp eine
@@ -352,7 +352,8 @@ Rechnern der Benutzer liegen:
 
 | Version | Datum | Wichtigste Inhalte |
 |---|---|---|
-| **0.10.4** | 14.11.2026 | iPhone-App: Details auf Tipp, schlanke Live-Rahmen, Beschriftung ohne Überlappung, einstellbare Angaben |
+| **0.10.5** | 30.11.2026 | Fix: Weboberfläche bleibt bedienbar, während ein Agent indiziert (Anmeldeprüfung blockierte bei gesperrter Datenbank alle Anfragen) |
+| 0.10.4 | 14.11.2026 | iPhone-App: Details auf Tipp, schlanke Live-Rahmen, Beschriftung ohne Überlappung, einstellbare Angaben |
 | 0.10.3 | 14.11.2026 | Dashboard merkt sich die Filter |
 | 0.10.2 | 14.11.2026 | iPhone-App: Barcode-Erkennung mit zxing-cpp (WebAssembly), 4K, Rahmen in voller Auflösung, Hinweis „näher ran“, 2×-Zoom |
 | 0.10.1 | 14.11.2026 | Fix: CSS/JS hinter HTTPS-Proxy (Tailscale) blockiert – App ungestaltet und ohne Funktion |
